@@ -18,9 +18,12 @@ public class TransactionController {
     @PostMapping("/pay")
     public ResponseEntity<String> processPayment(
             @RequestBody TransactionRequest request,
-            @RequestHeader(value = "Authorization", required = true) String userToken) {
+            @RequestHeader(value = "Authorization", required = true) String userToken,
+            @RequestHeader(value = "Idempotency-Key", required = true) String idempotencyKey) { // W1: M5
         
-        String result = orchestratorService.executePaymentSaga(request, userToken);
-        return ResponseEntity.ok(result);
+        // W1: M2 - Job Boundaries: The web request ends here, background thread takes over.
+        orchestratorService.executePaymentSaga(request, userToken, idempotencyKey);
+        
+        return ResponseEntity.accepted().body("Payment processing started in background. Check status later.");
     }
 }

@@ -1,11 +1,12 @@
 package com.rey.payment.domain;
 
 import jakarta.persistence.*;
+import java.io.Serializable;
 import java.util.UUID;
 
 @Entity
 @Table(name = "merchants")
-public class Merchant {
+public class Merchant implements Serializable { // Required for Redis
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -26,4 +27,7 @@ public class Merchant {
     public String getBusinessName() { return businessName; }
     public String getEntityType() { return entityType; }
     public boolean isVerified() { return isVerified; }
+
+    // Added setter to allow updates for M2 (Cache Invalidation)
+    public void setVerified(boolean verified) { this.isVerified = verified; }
 }
